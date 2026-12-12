@@ -9,7 +9,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 
 import gov.nist.hit.core.hl7v2.service.HL7V2MessageParser;
 import gov.nist.hit.core.hl7v2.service.HL7V2MessageValidator;
-import gov.nist.hit.core.hl7v2.service.HL7V2ResourceLoader;
 import gov.nist.hit.core.hl7v2.service.HL7V2ValidationConfigurationService;
 import gov.nist.hit.core.hl7v2.service.HL7V2ValidationReportConverter;
 import gov.nist.hit.core.hl7v2.service.impl.HL7V2MessageParserImpl;
@@ -40,8 +39,14 @@ public class GVTWebBeanConfig {
 	}
 
 	// HL7V2
+	// Declared with the concrete class on purpose: the hl7v2 controllers of the
+	// framework inject HL7V2ResourceLoaderImpl, and before this bean exists Spring
+	// can only match an injection point against the declared return type. With
+	// the abstract HL7V2ResourceLoader here the context failed to start whenever
+	// one of those controllers was created before the first bean that asks for
+	// a resource loader, which depends on the order of the jars in WEB-INF/lib.
 	@Bean(name = "hl7v2ResourceLoader")
-	public HL7V2ResourceLoader hl7v2ResourceLoader() throws JsonProcessingException, ProfileParserException, IOException {
+	public HL7V2ResourceLoaderImpl hl7v2ResourceLoader() throws JsonProcessingException, ProfileParserException, IOException {
 		return new HL7V2ResourceLoaderImpl();
 	}
 
